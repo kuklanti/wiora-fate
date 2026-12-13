@@ -25,6 +25,19 @@ jobs:
           cd dist
           sha256sum -c ../video.sha256
           touch .nojekyll
+      - name: Reduce film volume
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -y -i dist/film.mp4 \
+            -c:v copy \
+            -af "volume=-8dB" \
+            -c:a aac -b:a 256k \
+            -movflags +faststart \
+            dist/film-quiet.mp4
+          mv dist/film-quiet.mp4 dist/film.mp4
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
